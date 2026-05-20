@@ -43,7 +43,6 @@
             const btn = document.getElementById('crawlBtn');
             const resultsDiv = document.getElementById('results');
             
-            // Visual feedback while loading
             btn.innerText = "Crawling...";
             btn.style.backgroundColor = "#555";
             btn.disabled = true;
@@ -81,7 +80,6 @@
             } catch (err) {
                 alert("Failed to connect to the server.");
             } finally {
-                // Reset button
                 btn.innerText = "Start Crawl";
                 btn.style.backgroundColor = "#bb86fc";
                 btn.disabled = false;
