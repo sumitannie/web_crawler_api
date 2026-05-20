@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Crawler API</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #121212; color: #ffffff; padding: 50px; max-width: 800px; margin: auto; }
+        h1 { color: #bb86fc; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input[type="text"] { flex: 1; padding: 12px; border-radius: 5px; border: 1px solid #333; background-color: #1e1e1e; color: white; font-size: 16px; }
+        button { padding: 12px 24px; background-color: #bb86fc; color: #000; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background-color: #9965f4; }
+        #results { margin-top: 30px; background-color: #1e1e1e; padding: 20px; border-radius: 8px; display: none; }
+        .success { color: #03dac6; }
+        .error { color: #cf6679; }
+        ul { line-height: 1.8; }
+        a { color: #bb86fc; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <h1>RESTful Web Crawler</h1>
+    <p>Enter a URL to extract its internal and external hyperlink network.</p>
+
+    <div class="input-group">
+        <input type="text" id="urlInput" placeholder="https://example.com" value="https://example.com">
+        <button onclick="runCrawler()" id="crawlBtn">Start Crawl</button>
+    </div>
+
+    <div id="results">
+        <h3 id="resTitle"></h3>
+        <p><strong>Status:</strong> <span id="resStatus"></span></p>
+        <p><strong>Total Links Found:</strong> <span id="resCount"></span></p>
+        <h4>First 10 Extracted Links:</h4>
+        <ul id="resLinks"></ul>
+    </div>
+
+    <script>
+        async function runCrawler() {
+            const url = document.getElementById('urlInput').value;
+            const btn = document.getElementById('crawlBtn');
+            const resultsDiv = document.getElementById('results');
+            
+            // Visual feedback while loading
+            btn.innerText = "Crawling...";
+            btn.style.backgroundColor = "#555";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/crawl', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+                
+                const data = await response.json();
+                resultsDiv.style.display = "block";
+
+                if (response.ok) {
+                    document.getElementById('resTitle').innerText = data.title;
+                    document.getElementById('resStatus').innerText = "Success";
+                    document.getElementById('resStatus').className = "success";
+                    document.getElementById('resCount').innerText = data.total_links;
+                    
+                    const linksList = document.getElementById('resLinks');
+                    linksList.innerHTML = "";
+                    data.extracted_links.forEach(link => {
+                        let li = document.createElement('li');
+                        li.innerHTML = `<a href="${link}" target="_blank">${link}</a>`;
+                        linksList.appendChild(li);
+                    });
+                } else {
+                    document.getElementById('resTitle').innerText = "Error Occurred";
+                    document.getElementById('resStatus').innerText = data.error || data.message;
+                    document.getElementById('resStatus').className = "error";
+                    document.getElementById('resCount').innerText = "-";
+                    document.getElementById('resLinks').innerHTML = "";
+                }
+            } catch (err) {
+                alert("Failed to connect to the server.");
+            } finally {
+                // Reset button
+                btn.innerText = "Start Crawl";
+                btn.style.backgroundColor = "#bb86fc";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

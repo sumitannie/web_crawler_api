@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 import sqlite3
 import requests
 from bs4 import BeautifulSoup
@@ -56,6 +56,13 @@ class WebCrawler:
                 "message": f"Failed to crawl URL: {str(e)}"
             }
         
+
+# --- Frontend Route ---
+@app.route('/')
+def home():
+    """Serves the frontend HTML page."""
+    return render_template('index.html')
+
 @app.route('/api/crawl', methods=['POST'])
 def run_crawler():
     """Endpoint that accepts a URL and returns crawled data."""
